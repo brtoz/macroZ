@@ -1,0 +1,61 @@
+name: Sürüm yayınla
+
+# "v1.0.0" gibi bir etiket gönderilince testleri çalıştırır, EXE'leri üretir ve Releases bölümünde yayınlar.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Etiket ile uygulama sürümü aynı mı?
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).SelectSingleNode('//Version').InnerText
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Etiket $env:GITHUB_REF_NAME, uygulama sürümü $version" }
+
+      # Gerçek klavye ve fare girişi kullanan testler etkileşimli masaüstü ister; onlar geliştirici bilgisayarında çalıştırılır.
+      - name: Testler
+        run: dotnet test tests/MacroZ.Tests --filter "FullyQualifiedName!~WindowsInput"
+
+      - name: EXE'leri üret
+        shell: pwsh
+        run: ./build/publish.ps1
+
+      - name: Yayınla
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = 'artifacts/MacroZ-Setup.exe', 'artifacts/MacroZ.exe'
+          $rows = $files | ForEach-Object { "| ``$(Split-Path $_ -Leaf)`` | ``$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())`` |" }
+          $notes = @(
+            '**MacroZ-Setup.exe**: kurulum dosyası (önerilen)'
+            '**MacroZ.exe**: kurulum gerektirmeyen taşınabilir sürüm'
+            ''
+            'Windows 10/11, 64 bit. Ek bir program kurmanız gerekmez.'
+            ''
+            '| Dosya | SHA-256 |'
+            '| --- | --- |'
+          ) + $rows
+          $notes -join "`n" | Out-File notes.md -Encoding utf8
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # Aynı sürüm yeniden derlendi: dosyalar ve özetler birlikte yenilenir.
+            gh release upload $env:GITHUB_REF_NAME $files --clobber
+            if ($LASTEXITCODE -eq 0) { gh release edit $env:GITHUB_REF_NAME --notes-file notes.md }
+          } else {
+            gh release create $env:GITHUB_REF_NAME $files --title "MacroZ $env:GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
