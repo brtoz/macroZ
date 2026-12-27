@@ -1,0 +1,68 @@
+<UserControl x:Class="MacroZ.App.Views.DashboardView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:MacroZ.App.Controls" xmlns:v="clr-namespace:MacroZ.App.Views" xmlns:vm="clr-namespace:MacroZ.App.ViewModels" xmlns:i="clr-namespace:MacroZ.App.Infrastructure">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+        <StackPanel>
+            <TextBlock Style="{StaticResource T.Title}" Text="{Binding Title}" />
+            <TextBlock Style="{StaticResource T.Dim}" Text="{DynamicResource S.Dash.Subtitle}" Margin="0,4,0,20" />
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,18">
+                        <v:StatusPill DataContext="{Binding Status}" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding Status.IsContinuous, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource T.Icon}" Text="&#xE8EE;" Foreground="{DynamicResource B.AccentText}" Margin="0,0,8,0" />
+                            <TextBlock Text="{DynamicResource S.Toggle.ActiveBadge}" Foreground="{DynamicResource B.AccentText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,24,0">
+                            <TextBlock Style="{StaticResource T.Label}" Text="{DynamicResource S.Common.Active}" />
+                            <ComboBox ItemsSource="{Binding Catalog.Targets}" SelectedItem="{Binding Active}" DisplayMemberPath="Name"
+                                      IsEnabled="{Binding Status.CanEdit}" AutomationProperties.Name="{DynamicResource S.Common.Active}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Style="{StaticResource T.Label}" Text="{DynamicResource S.Dash.Counter}" />
+                            <TextBlock Text="{Binding Status.CountText}" FontSize="26" FontWeight="SemiBold" AutomationProperties.AutomationId="Counter" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource T.Label}" Text="{DynamicResource S.Dash.Elapsed}" />
+                            <TextBlock Text="{Binding Status.ElapsedText}" FontSize="26" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" />
+                        </StackPanel>
+                    </Grid>
+                    <v:RunBar DataContext="{Binding Status}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <TextBlock Style="{StaticResource T.Dim}" FontSize="12" Text="{DynamicResource S.Dash.Emergency}" />
+                        <TextBlock FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" Text="{Binding Status.EmergencyKey}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource T.Heading}" Text="{DynamicResource S.Dash.Recent}" />
+                    <TextBlock Style="{StaticResource T.Dim}" Text="{DynamicResource S.Dash.RecentEmpty}">
+                        <TextBlock.Visibility><Binding Path="HasRecent" Converter="{x:Static i:InverseBoolToVis.Instance}" /></TextBlock.Visibility>
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Catalog.Recent}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,4">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Content="&#xE768;" ToolTip="{DynamicResource S.Library.Run}"
+                                            Command="{Binding DataContext.RunRecentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Style="{StaticResource T.Dim}" FontSize="12" Text="{Binding Info}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

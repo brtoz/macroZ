@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>MacroZ</AssemblyName>
+    <RootNamespace>MacroZ.App</RootNamespace>
+    <StartupObject>MacroZ.App.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\MacroZ.ico</ApplicationIcon>
+    <AssemblyTitle>MacroZ</AssemblyTitle>
+    <Description>Windows makro ve otomatik tıklama aracı</Description>
+    <!-- Küçük bellek ayak izi: tek yığın, arka plan GC iş parçacığı yok -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <!-- Giriş noktası Program.Main; App.xaml sıradan bir XAML olarak derlenir -->
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MacroZ.Core\MacroZ.Core.csproj" />
+    <ProjectReference Include="..\MacroZ.Windows\MacroZ.Windows.csproj" />
+    <Resource Include="Assets\*.ico" />
+    <InternalsVisibleTo Include="MacroZ.Tests" />
+  </ItemGroup>
+</Project>
