@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Bağımsız kurucu. .NET Framework 4.8, Windows 10/11 ile birlikte geldiği için kurucunun kendisi ek çalışma zamanı istemez.
+    Aynı kaynak iki kez derlenir: yüksüz hâli Uninstall.exe, yüklü hâli MacroZ-Setup.exe (bkz. build/publish.ps1).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationIcon>..\MacroZ.App\Assets\MacroZ.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Uninstall</AssemblyName>
+    <AssemblyName Condition="'$(Payload)' != ''">MacroZ-Setup</AssemblyName>
+    <AssemblyTitle>MacroZ Kurulumu</AssemblyTitle>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <EmbeddedResource Include="$(Payload)" LogicalName="payload.zip" Condition="'$(Payload)' != ''" />
+  </ItemGroup>
+</Project>
