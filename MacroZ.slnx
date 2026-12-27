@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MacroZ.Core/MacroZ.Core.csproj" />
+    <Project Path="src/MacroZ.Windows/MacroZ.Windows.csproj" />
+    <Project Path="src/MacroZ.App/MacroZ.App.csproj" />
+    <Project Path="src/MacroZ.Setup/MacroZ.Setup.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MacroZ.Tests/MacroZ.Tests.csproj" />
+  </Folder>
+</Solution>
